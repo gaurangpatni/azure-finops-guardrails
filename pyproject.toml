@@ -1,0 +1,27 @@
+[project]
+name = "azure-finops-guardrails"
+version = "1.0.0"
+description = "Cost estimate and gate for Terraform pull requests, start/stop runbook and orphaned-resource report"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = [".tools", "reports"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["finops", "automation"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+# The runbook runs on the Azure Automation Python 3.10 runtime: keep 3.10 syntax
+# and typing (ruff check --target-version py310 automation/ runs in lint.sh).
+"automation/*" = ["UP017"]

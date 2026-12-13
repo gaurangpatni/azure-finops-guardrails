@@ -1,0 +1,88 @@
+# Azure Resource Graph queries for resources that cost money (or clutter)
+# without doing any work. Run them in Resource Graph Explorer, with
+#   az graph query -q "<kql>" --first 1000 --output json
+# or all at once with: python3 scripts/orphan_report.py --live
+#
+# Each query ends with a `project` whose columns the report reads; the unit
+# tests check that the sample results in orphans/samples/ have exactly
+# these columns. The samples are synthetic test data in the shape that
+# `az graph query --output json` returns, not results from a real subscription.
+
+unattached_disks:
+  title: Unattached managed disks
+  why: A managed disk bills for its provisioned size whether or not a VM uses it.
+  pricing: disk
+  kql: |
+    resources
+    | where type =~ 'microsoft.compute/disks'
+    | where properties.diskState =~ 'Unattached' and isempty(managedBy)
+    | where tags !contains 'ASR-ReplicaDisk'
+    | project id, name, resourceGroup, location, sku = tostring(sku.name),
+        diskSizeGB = toint(properties.diskSizeGB), timeCreated = tostring(properties.timeCreated), tags
+
+unused_public_ips:
+  title: Public IPs not attached to anything
+  why: A Standard public IP bills every hour, attached or not.
+  pricing: public_ip
+  kql: |
+    resources
+    | where type =~ 'microsoft.network/publicipaddresses'
+    | where isnull(properties.ipConfiguration) and isnull(properties.natGateway)
+    | project id, name, resourceGroup, location, sku = tostring(sku.name),
+        allocation = tostring(properties.publicIPAllocationMethod), tags
+
+empty_nics:
+  title: Network interfaces not attached to a VM or private endpoint
+  why: No charge of their own, but they hold IP addresses and hide what is still in use.
+  pricing: none
+  kql: |
+    resources
+    | where type =~ 'microsoft.network/networkinterfaces'
+    | where isnull(properties.virtualMachine) and isnull(properties.privateEndpoint)
+        and isnull(properties.privateLinkService)
+    | project id, name, resourceGroup, location,
+        privateIp = tostring(properties.ipConfigurations[0].properties.privateIPAddress), tags
+
+idle_load_balancers:
+  title: Load balancers with no backend pool members
+  why: A Standard load balancer with rules bills per rule-hour even with nothing behind it.
+  pricing: none
+  kql: |
+    resources
+    | where type =~ 'microsoft.network/loadbalancers'
+    | extend pools = properties.backendAddressPools
+    | mv-expand pool = iff(array_length(pools) == 0, dynamic([null]), pools)
+    | extend members = coalesce(array_length(pool.properties.backendIPConfigurations), 0)
+        + coalesce(array_length(pool.properties.loadBalancerBackendAddresses), 0)
+    | summarize members = sum(members) by id, name, resourceGroup, location,
+        sku = tostring(sku.name), rules = array_length(properties.loadBalancingRules), tags = tostring(tags)
+    | where members == 0
+    | project id, name, resourceGroup, location, sku, rules, tags
+
+old_snapshots:
+  title: Disk snapshots older than 90 days
+  why: Snapshots bill for the data they hold; old ones are often forgotten backups of deleted disks.
+  pricing: snapshot
+  kql: |
+    resources
+    | where type =~ 'microsoft.compute/snapshots'
+    | where todatetime(properties.timeCreated) < ago(90d)
+    | project id, name, resourceGroup, location, sku = tostring(sku.name),
+        diskSizeGB = toint(properties.diskSizeGB), incremental = tobool(properties.incremental),
+        timeCreated = tostring(properties.timeCreated), tags
+
+empty_resource_groups:
+  title: Resource groups with no resources
+  why: No charge, but leftover groups hide ownership and collect stray resources later.
+  pricing: none
+  kql: |
+    resourcecontainers
+    | where type =~ 'microsoft.resources/subscriptions/resourcegroups'
+    | extend rgKey = strcat(subscriptionId, '/', tolower(name))
+    | join kind=leftouter (
+        resources
+        | extend rgKey = strcat(subscriptionId, '/', tolower(resourceGroup))
+        | summarize resourceCount = count() by rgKey
+      ) on rgKey
+    | where isnull(resourceCount)
+    | project id, name, location, subscriptionId, tags

@@ -1,0 +1,19 @@
+{
+  "count": 1,
+  "data": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-perception-poc-gwc/providers/Microsoft.Network/networkInterfaces/nic-lidar-replay-01",
+      "name": "nic-lidar-replay-01",
+      "resourceGroup": "rg-perception-poc-gwc",
+      "location": "germanywestcentral",
+      "privateIp": "10.60.1.4",
+      "tags": {
+        "cost-center": "cc-4420-perception",
+        "owner": "perception-team",
+        "environment": "test"
+      }
+    }
+  ],
+  "skip_token": null,
+  "total_records": 1
+}

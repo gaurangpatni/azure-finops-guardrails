@@ -1,0 +1,40 @@
+# Cost policy for the pull request gate (scripts/cost_estimate.py).
+# Changes to this file show up in review like any other code change.
+
+# Price snapshot used for both sides of the diff, so a price update never
+# looks like a code change. Refresh with: python3 scripts/cost_estimate.py --refresh
+price_snapshot: pricing/azure-retail-prices-2026-12-05.json
+currency: EUR
+
+# Azure bills hourly meters on a 730-hour month.
+hours_per_month: 730
+
+# Monthly budget of the environment's resource group. Must equal the default
+# of var.monthly_budget in infra/variables.tf (a unit test checks this).
+monthly_budget: 500
+
+# A pull request may raise the monthly estimate by at most this much.
+# Larger increases need a smaller change or a reviewed edit of this number.
+# With no priced resources on the base side (the first Terraform pull
+# request), this rule is skipped and the budget rule alone applies; see
+# docs/adr/0003-cost-gate-rules.md.
+max_monthly_increase: 150
+
+# Every priced resource and every resource group must carry these tags.
+required_tags:
+  - cost-center
+  - owner
+  - environment
+
+# Compute in these environments must say when it is switched off.
+schedule:
+  tag: auto-shutdown
+  environments: [dev, test]
+  resource_types:
+    - azurerm_linux_virtual_machine
+    - azurerm_windows_virtual_machine
+    - azurerm_kubernetes_cluster
+    - azurerm_postgresql_flexible_server
+
+# Every Log Analytics workspace needs a daily ingestion cap.
+require_log_analytics_daily_cap: true

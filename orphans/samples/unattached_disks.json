@@ -1,0 +1,46 @@
+{
+  "count": 3,
+  "data": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-sim-dev-gwc/providers/Microsoft.Compute/disks/disk-sim-dev-gwc-runner-3-data",
+      "name": "disk-sim-dev-gwc-runner-3-data",
+      "resourceGroup": "rg-sim-dev-gwc",
+      "location": "germanywestcentral",
+      "sku": "Premium_LRS",
+      "diskSizeGB": 128,
+      "timeCreated": "2026-08-14T09:12:44.1234567+00:00",
+      "tags": {
+        "cost-center": "cc-4410-simulation",
+        "owner": "sim-platform",
+        "environment": "dev",
+        "role": "sim-runner-data"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-perception-poc-gwc/providers/Microsoft.Compute/disks/osdisk-lidar-replay-01",
+      "name": "osdisk-lidar-replay-01",
+      "resourceGroup": "rg-perception-poc-gwc",
+      "location": "germanywestcentral",
+      "sku": "StandardSSD_LRS",
+      "diskSizeGB": 64,
+      "timeCreated": "2026-05-02T15:40:03.0000000+00:00",
+      "tags": {
+        "cost-center": "cc-4420-perception",
+        "owner": "perception-team",
+        "environment": "test"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-perception-poc-gwc/providers/Microsoft.Compute/disks/disk-lidar-replay-scratch",
+      "name": "disk-lidar-replay-scratch",
+      "resourceGroup": "rg-perception-poc-gwc",
+      "location": "germanywestcentral",
+      "sku": "Standard_LRS",
+      "diskSizeGB": 32,
+      "timeCreated": "2026-05-02T15:41:10.0000000+00:00",
+      "tags": {}
+    }
+  ],
+  "skip_token": null,
+  "total_records": 3
+}

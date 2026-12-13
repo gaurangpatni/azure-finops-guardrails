@@ -1,0 +1,16 @@
+{
+  "count": 1,
+  "data": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-perception-poc-gwc/providers/Microsoft.Network/loadBalancers/lbi-lidar-replay",
+      "name": "lbi-lidar-replay",
+      "resourceGroup": "rg-perception-poc-gwc",
+      "location": "germanywestcentral",
+      "sku": "Standard",
+      "rules": 2,
+      "tags": "{\"cost-center\":\"cc-4420-perception\",\"owner\":\"perception-team\",\"environment\":\"test\"}"
+    }
+  ],
+  "skip_token": null,
+  "total_records": 1
+}

@@ -1,0 +1,33 @@
+{
+  "count": 2,
+  "data": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-sim-dev-gwc/providers/Microsoft.Network/publicIPAddresses/pip-sim-dev-gwc-debug",
+      "name": "pip-sim-dev-gwc-debug",
+      "resourceGroup": "rg-sim-dev-gwc",
+      "location": "germanywestcentral",
+      "sku": "Standard",
+      "allocation": "Static",
+      "tags": {
+        "cost-center": "cc-4410-simulation",
+        "owner": "sim-platform",
+        "environment": "dev"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-perception-poc-gwc/providers/Microsoft.Network/publicIPAddresses/pip-lidar-replay-01",
+      "name": "pip-lidar-replay-01",
+      "resourceGroup": "rg-perception-poc-gwc",
+      "location": "germanywestcentral",
+      "sku": "Standard",
+      "allocation": "Static",
+      "tags": {
+        "cost-center": "cc-4420-perception",
+        "owner": "perception-team",
+        "environment": "test"
+      }
+    }
+  ],
+  "skip_token": null,
+  "total_records": 2
+}
