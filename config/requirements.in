@@ -1,0 +1,8 @@
+# Python packages for the estimator, the reports and the tests. Regenerate
+# requirements.txt after editing:
+#   uv pip compile config/requirements.in --python-version 3.13 --universal \
+#     --generate-hashes -o config/requirements.txt
+python-hcl2==8.2.0
+pyyaml==6.0.4
+pytest==9.2.0
+ruff==0.17.6

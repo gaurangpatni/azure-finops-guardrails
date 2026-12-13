@@ -1,0 +1,15 @@
+# Copy to dev.tfvars and fill in. *.tfvars is ignored by git.
+#   cp dev.tfvars.example dev.tfvars
+admin_ssh_public_key  = "ssh-ed25519 AAAA... you@example.com"
+budget_contact_emails = ["sim-platform@example.com"]
+
+# Start in dry run: the runbook logs what it would stop and start.
+# Set to false after reading a few job outputs (docs/RUNBOOK.md C5).
+start_stop_dry_run = true
+
+# One subscription cost anomaly alert is enough. Set false if the
+# subscription already has one.
+anomaly_alert_enabled = true
+
+# Report-only policies for a subscription that already has resources.
+policy_enforce = true

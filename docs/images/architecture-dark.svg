@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d"><title id="t">Architecture: cost checks in GitHub Actions, guardrails in the Azure subscription</title><desc id="d">GitHub Actions reads the Terraform and a committed price snapshot, and prices each pull request without Azure credentials. In Azure, a resource group holds the simulation runners with auto-shutdown tags, a Log Analytics workspace with a daily cap fed by a filtering data collection rule, an Automation account whose hourly Python runbook finds tagged resources through Resource Graph and deallocates or starts them with a custom role scoped to the resource group, and a resource group budget that notifies an action group. At subscription scope, Azure Policy requires and inherits cost tags and audits the auto-shutdown tag, and a cost anomaly alert watches daily spend. An operator deploys from Azure Cloud Shell and runs the orphaned-resource report against Resource Graph.</desc><style>.s{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;}.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}@media (prefers-reduced-motion: reduce){.motion{display:none;}}</style><defs><marker id="arrow-2F81F7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2F81F7"/></marker><marker id="arrow-3FB950" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3FB950"/></marker><marker id="arrow-7D8590" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7D8590"/></marker><marker id="arrow-D29922" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D29922"/></marker><marker id="arrow-E6EDF3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#E6EDF3"/></marker></defs><rect width="1200" height="800" rx="14" fill="#0D1117" stroke="#30363D"/><text x="40" y="44" class="s" font-size="12" font-weight="700" fill="#2F81F7" text-anchor="start">ARCHITECTURE</text>
+<text x="40" y="72" class="s" font-size="22" font-weight="700" fill="#E6EDF3" text-anchor="start">Priced in GitHub before merge, guarded in Azure after deploy</text>
+<text x="40" y="96" class="s" font-size="13.5" font-weight="400" fill="#7D8590" text-anchor="start">CI holds no Azure credentials. Deployment and the live reports run from Azure Cloud Shell (docs/RUNBOOK.md part C).</text>
+<rect x="40" y="124" width="290" height="150" rx="10" fill="#161B22" stroke="#E6EDF3" stroke-width="1.3"/>
+<g transform="translate(52,136) scale(0.8)" fill="none" stroke="#E6EDF3" stroke-width="1.8"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="21" r="3"/><circle cx="18" cy="8" r="3"/><path d="M6 8 V18 M18 11 C18 16 9 14 7 18"/></g>
+<text x="82" y="152" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">GitHub repository</text>
+<text x="54" y="176" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">infra/*.tf (the workload and guardrails)</text>
+<text x="54" y="193" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">config/cost-policy.yaml</text>
+<text x="54" y="210" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">pricing/azure-retail-prices-2026-12-05.json</text>
+<text x="54" y="227" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">automation/start_stop.py</text>
+<text x="54" y="244" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">orphans/queries.yaml + samples/</text>
+<rect x="40" y="294" width="290" height="188" rx="10" fill="#161B22" stroke="#2F81F7" stroke-width="1.3"/>
+<g transform="translate(52,306) scale(0.8)" fill="none" stroke="#2F81F7" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 1 V5 M12 19 V23 M1 12 H5 M19 12 H23 M4.2 4.2 L7 7 M17 17 L19.8 19.8 M4.2 19.8 L7 17 M17 7 L19.8 4.2"/></g>
+<text x="82" y="322" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">GitHub Actions (ci.yml)</text>
+<text x="54" y="346" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">cost estimate: base vs head, job summary</text>
+<text x="54" y="363" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">cost gate self-test (6 cases)</text>
+<text x="54" y="380" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">terraform test, mocked azurerm</text>
+<text x="54" y="397" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">TFLint, Checkov, actionlint, ShellCheck</text>
+<text x="54" y="414" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">start/stop and orphan tests (pytest)</text>
+<text x="54" y="431" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">permissions: contents: read; no secrets</text>
+<path d="M185.0 276 V292" fill="none" stroke="#7D8590" stroke-width="1.3" marker-end="url(#arrow-7D8590)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="502" width="290" height="84" rx="10" fill="#161B22" stroke="#7D8590" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="54" y="528" class="m" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">prices.azure.com</text>
+<text x="54" y="550" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">Retail Prices API, public, no auth.</text>
+<text x="54" y="567" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">Only for --refresh; never called in CI.</text>
+<rect x="40" y="606" width="290" height="168" rx="10" fill="#161B22" stroke="#3FB950" stroke-width="1.3"/>
+<g transform="translate(52,618) scale(0.8)" fill="none" stroke="#3FB950" stroke-width="1.8"><circle cx="12" cy="8" r="5"/><path d="M2 26 C2 17 22 17 22 26"/></g>
+<text x="82" y="634" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">You, in Azure Cloud Shell</text>
+<text x="54" y="658" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">terraform apply (runbook part C)</text>
+<text x="54" y="675" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">start_stop.py --dry-run (your az login)</text>
+<text x="54" y="692" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">orphan_report.py --live</text>
+<text x="54" y="709" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">read job output, flip DRY_RUN</text>
+<text x="54" y="726" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">terraform destroy at the end</text>
+<rect x="360" y="124" width="800" height="650" rx="10" fill="#2F81F7" fill-opacity="0.056" stroke="#2F81F7" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="376" y="146" class="s" font-size="13" font-weight="700" fill="#2F81F7" text-anchor="start">Azure subscription · germanywestcentral</text>
+<rect x="380" y="156" width="262" height="112" rx="10" fill="#161B22" stroke="#A371F7" stroke-width="1.3"/>
+<g transform="translate(392,168) scale(0.8)" fill="none" stroke="#A371F7" stroke-width="1.8" stroke-linejoin="round"><path d="M12 1 L22 5 V12 C22 18 17 22 12 24 C7 22 2 18 2 12 V5 Z"/><path d="M7.5 12 L11 15.5 L17 9" stroke-linecap="round"/></g>
+<text x="422" y="184" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">Azure Policy</text>
+<text x="394" y="208" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">require cost tags on resource groups</text>
+<text x="394" y="225" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">inherit them to resources (modify)</text>
+<text x="394" y="242" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">environment in dev, test, prod</text>
+<text x="394" y="259" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">audit auto-shutdown tag (dev/test)</text>
+<rect x="656" y="156" width="236" height="112" rx="10" fill="#161B22" stroke="#D29922" stroke-width="1.3"/>
+<g transform="translate(668,168) scale(0.8)" fill="none" stroke="#D29922" stroke-width="1.8" stroke-linejoin="round"><path d="M5 18 V11 C5 6 8 3 12 3 C16 3 19 6 19 11 V18 L21 20 H3 Z"/><path d="M9.5 22.5 C10 24 14 24 14.5 22.5"/></g>
+<text x="698" y="184" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">Cost Management</text>
+<text x="670" y="208" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">resource group budget (below)</text>
+<text x="670" y="225" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">optional subscription budget</text>
+<text x="670" y="242" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">cost anomaly alert, daily</text>
+<rect x="906" y="156" width="234" height="112" rx="10" fill="#161B22" stroke="#E6EDF3" stroke-width="1.3"/>
+<g transform="translate(918,168) scale(0.8)" fill="none" stroke="#E6EDF3" stroke-width="1.8"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5 L23 23" stroke-linecap="round"/></g>
+<text x="948" y="184" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">Azure Resource Graph</text>
+<text x="920" y="208" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">resources with auto-shutdown tag</text>
+<text x="920" y="225" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">6 orphaned-resource queries</text>
+<text x="920" y="242" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">read-only, RBAC-filtered</text>
+<rect x="380" y="282" width="760" height="476" rx="10" fill="#0D1117" stroke="#30363D" stroke-width="1.2"/>
+<text x="396" y="304" class="m" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">rg-sim-dev-gwc</text>
+<text x="520" y="304" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">tags: cost-center, owner, environment</text>
+<g class="motion"><circle r="4" fill="#3FB950"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M810 400 H730"/></circle><circle r="8.8" fill="#3FB950" opacity="0.18"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M810 400 H730"/></circle></g>
+<g class="motion"><circle r="3.5" fill="#E6EDF3"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M1020 318 V270"/></circle><circle r="7.700000000000001" fill="#E6EDF3" opacity="0.18"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M1020 318 V270"/></circle></g>
+<g class="motion"><circle r="3.5" fill="#2F81F7"><animateMotion dur="1.8s" begin="0s" repeatCount="indefinite" path="M560 470 V548"/></circle><circle r="7.700000000000001" fill="#2F81F7" opacity="0.18"><animateMotion dur="1.8s" begin="0s" repeatCount="indefinite" path="M560 470 V548"/></circle></g>
+<g class="motion"><circle r="3.5" fill="#2F81F7"><animateMotion dur="1.8s" begin="-0.9s" repeatCount="indefinite" path="M560 548 V570 H660"/></circle><circle r="7.700000000000001" fill="#2F81F7" opacity="0.18"><animateMotion dur="1.8s" begin="-0.9s" repeatCount="indefinite" path="M560 548 V570 H660"/></circle></g>
+<g class="motion"><circle r="3.5" fill="#D29922"><animateMotion dur="1.6s" begin="0s" repeatCount="indefinite" path="M1010 598 V616"/></circle><circle r="7.700000000000001" fill="#D29922" opacity="0.18"><animateMotion dur="1.6s" begin="0s" repeatCount="indefinite" path="M1010 598 V616"/></circle></g>
+<rect x="400" y="318" width="330" height="156" rx="10" fill="#161B22" stroke="#2F81F7" stroke-width="1.3"/>
+<text x="414" y="344" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">Simulation runners</text>
+<rect x="414" y="356" width="146" height="104" rx="8" fill="#0D1117" stroke="#30363D" stroke-width="1.2"/>
+<g transform="translate(424,366) scale(0.8)" fill="none" stroke="#2F81F7" stroke-width="1.8"><rect x="1" y="2" width="24" height="16" rx="2"/><path d="M8 23 H18 M13 18 V23"/><path d="M5 7 H12 M5 11 H16" stroke-linecap="round"/></g>
+<text x="452" y="382" class="m" font-size="12" font-weight="700" fill="#E6EDF3" text-anchor="start">runner-1</text>
+<text x="424" y="404" class="m" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">Standard_D4s_v5</text>
+<text x="424" y="420" class="s" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">OS E6 + data P10</text>
+<rect x="422" y="430" width="130" height="20" rx="10.0" fill="#D29922" fill-opacity="0.16" stroke="#D29922" stroke-width="1.2"/>
+<text x="487.0" y="443.78" class="m" font-size="10.5" font-weight="600" fill="#D29922" text-anchor="middle">weekdays-19-08</text>
+<rect x="570" y="356" width="146" height="104" rx="8" fill="#0D1117" stroke="#30363D" stroke-width="1.2"/>
+<g transform="translate(580,366) scale(0.8)" fill="none" stroke="#2F81F7" stroke-width="1.8"><rect x="1" y="2" width="24" height="16" rx="2"/><path d="M8 23 H18 M13 18 V23"/><path d="M5 7 H12 M5 11 H16" stroke-linecap="round"/></g>
+<text x="608" y="382" class="m" font-size="12" font-weight="700" fill="#E6EDF3" text-anchor="start">runner-2</text>
+<text x="580" y="404" class="m" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">Standard_D4s_v5</text>
+<text x="580" y="420" class="s" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">OS E6 + data P10</text>
+<rect x="578" y="430" width="130" height="20" rx="10.0" fill="#D29922" fill-opacity="0.16" stroke="#D29922" stroke-width="1.2"/>
+<text x="643.0" y="443.78" class="m" font-size="10.5" font-weight="600" fill="#D29922" text-anchor="middle">weekdays-19-08</text>
+<rect x="750" y="318" width="370" height="156" rx="10" fill="#161B22" stroke="#3FB950" stroke-width="1.3"/>
+<g transform="translate(762,330) scale(0.8)" fill="none" stroke="#3FB950" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 1 V5 M12 19 V23 M1 12 H5 M19 12 H23 M4.2 4.2 L7 7 M17 17 L19.8 19.8 M4.2 19.8 L7 17 M17 7 L19.8 4.2"/></g>
+<text x="792" y="348" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">Automation account</text>
+<text x="764" y="372" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">runbook start-stop-by-tag, Python 3.10, stdlib only</text>
+<text x="764" y="389" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">hourly at :05, DRY_RUN until you switch it off</text>
+<text x="764" y="406" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">system-assigned identity, local auth off</text>
+<text x="764" y="423" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">custom role on this RG only: read, start,</text>
+<text x="764" y="440" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">deallocate/stop (VM, AKS, PostgreSQL)</text>
+<text x="764" y="462" class="s" font-size="11.5" font-weight="600" fill="#3FB950" text-anchor="start">runners: 19:05 deallocate, 08:05 start (Berlin)</text>
+<path d="M750 400 H734" fill="none" stroke="#3FB950" stroke-width="1.4" marker-end="url(#arrow-3FB950)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1020 318 V270" fill="none" stroke="#E6EDF3" stroke-width="1.2" marker-end="url(#arrow-E6EDF3)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1028" y="296" class="s" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">query tagged</text>
+<text x="1028" y="310" class="s" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">resources</text>
+<rect x="400" y="500" width="200" height="120" rx="10" fill="#161B22" stroke="#2F81F7" stroke-width="1.3"/>
+<text x="414" y="524" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">Data collection rule</text>
+<text x="414" y="548" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">Syslog warning and above</text>
+<text x="414" y="565" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">transform drops systemd,</text>
+<text x="414" y="582" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">cron and health probes</text>
+<path d="M560 476 V498" fill="none" stroke="#2F81F7" stroke-width="1.3" marker-end="url(#arrow-2F81F7)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="568" y="492" class="s" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">Azure Monitor Agent</text>
+<rect x="620" y="500" width="260" height="238" rx="10" fill="#161B22" stroke="#2F81F7" stroke-width="1.3"/>
+<g transform="translate(632,512) scale(0.8)" fill="none" stroke="#2F81F7" stroke-width="1.8"><rect x="1" y="1" width="24" height="24" rx="3"/><path d="M6 19 V13 M11 19 V8 M16 19 V11 M21 19 V6"/></g>
+<text x="662" y="530" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">Log Analytics workspace</text>
+<text x="634" y="556" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">daily cap 1 GB, retention 30 days</text>
+<text x="634" y="573" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">Syslog, Perf: Analytics plan</text>
+<text x="634" y="590" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">AppTraces, ContainerLogV2: Basic</text>
+<text x="634" y="607" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">local auth off</text>
+<path d="M600 570 H618" fill="none" stroke="#2F81F7" stroke-width="1.3" marker-end="url(#arrow-2F81F7)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="634" y="636" width="232" height="86" rx="8" fill="#0D1117" stroke="#30363D"/>
+<text x="646" y="656" class="s" font-size="11.5" font-weight="700" fill="#E6EDF3" text-anchor="start">terraform test asserts</text>
+<text x="646" y="674" class="s" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">cap &gt; 0, no Info/Debug levels,</text>
+<text x="646" y="690" class="s" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">Basic only on supported tables,</text>
+<text x="646" y="706" class="s" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">one DCR association per runner</text>
+<rect x="900" y="500" width="220" height="96" rx="10" fill="#161B22" stroke="#D29922" stroke-width="1.3"/>
+<g transform="translate(912,512) scale(0.8)" fill="none" stroke="#D29922" stroke-width="1.8" stroke-linejoin="round"><path d="M5 18 V11 C5 6 8 3 12 3 C16 3 19 6 19 11 V18 L21 20 H3 Z"/><path d="M9.5 22.5 C10 24 14 24 14.5 22.5"/></g>
+<text x="942" y="530" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">Budget, monthly</text>
+<text x="914" y="554" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">500 EUR = cost-policy.yaml</text>
+<text x="914" y="571" class="s" font-size="10.5" font-weight="400" fill="#7D8590" text-anchor="start">actual 50/80/100 %, forecast 80/100 %</text>
+<path d="M1010 598 V616" fill="none" stroke="#D29922" stroke-width="1.3" marker-end="url(#arrow-D29922)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="900" y="618" width="220" height="64" rx="10" fill="#161B22" stroke="#D29922" stroke-width="1.3"/>
+<text x="914" y="642" class="s" font-size="13" font-weight="700" fill="#E6EDF3" text-anchor="start">Action group</text>
+<text x="914" y="664" class="s" font-size="11.5" font-weight="400" fill="#7D8590" text-anchor="start">email to the owners</text>
+<g transform="translate(1076,634) scale(0.9)" fill="none" stroke="#D29922" stroke-width="1.8"><circle cx="10" cy="8" r="4.5"/><path d="M1 25 C1 17 19 17 19 25"/><circle cx="22" cy="9" r="3.6"/><path d="M21 15.5 C26 15.5 29 18 29 24"/></g>
+<text x="900" y="708" class="s" font-size="11" font-weight="400" fill="#7D8590" text-anchor="start">Anomaly alert emails the same people.</text>
+<path d="M330 690 C345 690 345 730 378 730" fill="none" stroke="#3FB950" stroke-width="1.3" stroke-dasharray="5 5" marker-end="url(#arrow-3FB950)" stroke-linecap="round" stroke-linejoin="round"/></svg>

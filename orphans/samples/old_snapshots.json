@@ -1,0 +1,37 @@
+{
+  "count": 2,
+  "data": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-sim-dev-gwc/providers/Microsoft.Compute/snapshots/snap-runner-1-data-before-upgrade",
+      "name": "snap-runner-1-data-before-upgrade",
+      "resourceGroup": "rg-sim-dev-gwc",
+      "location": "germanywestcentral",
+      "sku": "Standard_LRS",
+      "diskSizeGB": 128,
+      "incremental": true,
+      "timeCreated": "2026-03-20T07:55:31.0000000+00:00",
+      "tags": {
+        "cost-center": "cc-4410-simulation",
+        "owner": "sim-platform",
+        "environment": "dev"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-perception-poc-gwc/providers/Microsoft.Compute/snapshots/snap-lidar-replay-os-2025",
+      "name": "snap-lidar-replay-os-2025",
+      "resourceGroup": "rg-perception-poc-gwc",
+      "location": "germanywestcentral",
+      "sku": "Premium_LRS",
+      "diskSizeGB": 64,
+      "incremental": false,
+      "timeCreated": "2025-11-28T18:02:19.0000000+00:00",
+      "tags": {
+        "cost-center": "cc-4420-perception",
+        "owner": "perception-team",
+        "environment": "test"
+      }
+    }
+  ],
+  "skip_token": null,
+  "total_records": 2
+}
