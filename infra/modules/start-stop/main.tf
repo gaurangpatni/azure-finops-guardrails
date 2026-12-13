@@ -125,11 +125,11 @@ resource "azurerm_role_definition" "operator" {
 }
 
 resource "azurerm_role_assignment" "operator" {
-  # Keyed by position, not by the scope ID: the IDs are only known after apply,
-  # and for_each keys must be known at plan time.
-  for_each = { for i, s in var.target_scopes : tostring(i) => s }
+  # Counted by position, not keyed by the scope ID: the IDs are only known after
+  # apply, and for_each keys must be known at plan time.
+  count = length(var.target_scopes)
 
-  scope              = each.value
+  scope              = var.target_scopes[count.index]
   role_definition_id = azurerm_role_definition.operator.role_definition_resource_id
   principal_id       = azurerm_automation_account.this.identity[0].principal_id
   principal_type     = "ServicePrincipal"
