@@ -49,6 +49,16 @@ run "actual_and_forecast_notifications" {
 run "notifications_go_to_the_action_group" {
   command = plan
 
+  # A resource ID is only known after apply, so give the action group a fixed
+  # one during plan to be able to compare it.
+  override_resource {
+    target          = azurerm_monitor_action_group.cost
+    override_during = plan
+    values = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-test/providers/Microsoft.Insights/actionGroups/ag-test"
+    }
+  }
+
   assert {
     condition     = alltrue([for n in azurerm_consumption_budget_resource_group.this["sim-test"].notification : contains(n.contact_groups, azurerm_monitor_action_group.cost.id)])
     error_message = "Every notification must also go to the action group."
