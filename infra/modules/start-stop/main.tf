@@ -125,7 +125,9 @@ resource "azurerm_role_definition" "operator" {
 }
 
 resource "azurerm_role_assignment" "operator" {
-  for_each = toset(var.target_scopes)
+  # Keyed by position, not by the scope ID: the IDs are only known after apply,
+  # and for_each keys must be known at plan time.
+  for_each = { for i, s in var.target_scopes : tostring(i) => s }
 
   scope              = each.value
   role_definition_id = azurerm_role_definition.operator.role_definition_resource_id
