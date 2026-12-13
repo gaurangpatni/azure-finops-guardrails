@@ -1,0 +1,233 @@
+# CI for the FinOps guardrails: prices every change before it is deployed,
+# with no cloud account and no secrets.
+#
+# Every step is a script in scripts/, so the same commands run here and on a
+# laptop (docs/RUNBOOK.md part A).
+#
+#   lint ───────────────┐
+#   unit-tests ─────────┤
+#   infra ──────────────┤
+#   cost (base vs head) ┼─► finops-gate (the required check)
+#   cost-self-test ─────┤
+#   orphans ────────────┘
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: read the code, nothing else. The cost report goes to the
+# job summary, not a PR comment, so no job needs pull-requests: write
+# (docs/adr/0003-cost-gate-rules.md).
+permissions:
+  contents: read
+
+# A new push to a pull request cancels that PR's older run. Runs on main get
+# a unique group (the run ID), so they are never cancelled mid-way.
+# cancel-in-progress stays a literal: Checkov's workflow parser skips the
+# file when it is an expression.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+  REPORT_DIR: reports
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Ruff (hash-locked), ShellCheck and actionlint (checksum verified)
+        run: |
+          python -m pip install --disable-pip-version-check --quiet --require-hashes -r config/requirements.txt
+          bash scripts/install-tools.sh shellcheck actionlint
+
+      - name: Lint
+        run: bash scripts/lint.sh
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Python packages (hash-locked)
+        run: python -m pip install --disable-pip-version-check --quiet --require-hashes -r config/requirements.txt
+
+      # Terraform reader and cost model, gate rules, start/stop runbook with
+      # mocked Azure calls, orphan report on sample Resource Graph results.
+      - name: pytest
+        run: bash scripts/unit-tests.sh
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: reports-unit-tests
+          path: reports/
+          retention-days: 14
+
+  infra:
+    name: Infrastructure (Terraform, TFLint, Checkov)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Terraform, TFLint (checksum verified) and Checkov (hash-locked)
+        run: bash scripts/install-tools.sh terraform tflint checkov
+
+      - name: Gate
+        env:
+          # tflint --init downloads the azurerm ruleset from GitHub releases;
+          # the token only avoids the anonymous API rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/gate-iac.sh
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: reports-infra
+          path: reports/
+          retention-days: 14
+
+  cost:
+    name: Cost estimate and gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Full history, so the script can read the base commit's infra/.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Python packages (hash-locked)
+        run: python -m pip install --disable-pip-version-check --quiet --require-hashes -r config/requirements.txt
+
+      # Pull request: this change (merge commit) against the base branch.
+      # Push to main: against the previous commit. Manual run: absolute report.
+      - name: Estimate and gate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+        run: bash scripts/cost-gate.sh "$BASE_SHA"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: reports-cost
+          path: reports/
+          retention-days: 30
+
+  cost-self-test:
+    name: Cost gate self-test (must block over-budget changes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Python packages (hash-locked)
+        run: python -m pip install --disable-pip-version-check --quiet --require-hashes -r config/requirements.txt
+
+      # Passes only if the first pull request and an unchanged config pass,
+      # and an over-budget pool, an untagged disk and runners without an
+      # auto-shutdown tag are each blocked for the right reason.
+      - name: Self-test
+        run: bash scripts/cost-self-test.sh
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: reports-cost-self-test
+          path: reports/
+          retention-days: 14
+
+  orphans:
+    name: Orphan report (sample Resource Graph results)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Python packages (hash-locked)
+        run: python -m pip install --disable-pip-version-check --quiet --require-hashes -r config/requirements.txt
+
+      - name: Report
+        run: bash scripts/orphan-report.sh
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: reports-orphans
+          path: reports/
+          retention-days: 14
+
+  finops-gate:
+    name: FinOps gate
+    needs: [lint, unit-tests, infra, cost, cost-self-test, orphans]
+    # Runs even when a job failed, so the summary shows what blocked the change.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        continue-on-error: true # a job that failed early may have no reports
+        with:
+          pattern: reports-*
+          path: reports
+
+      - name: Decide and summarise
+        env:
+          GATE_LINT: ${{ needs.lint.result }}
+          GATE_UNIT_TESTS: ${{ needs.unit-tests.result }}
+          GATE_INFRA: ${{ needs.infra.result }}
+          GATE_COST: ${{ needs.cost.result }}
+          GATE_COST_SELF_TEST: ${{ needs.cost-self-test.result }}
+          GATE_ORPHANS: ${{ needs.orphans.result }}
+        run: python3 scripts/quality_gate.py reports
