@@ -70,7 +70,7 @@ run "least_privilege_role" {
   }
 
   assert {
-    condition     = length(azurerm_role_assignment.operator) == length(var.target_scopes) && alltrue([for k, r in azurerm_role_assignment.operator : r.scope == var.target_scopes[tonumber(k)]])
+    condition     = length(azurerm_role_assignment.operator) == length(var.target_scopes) && alltrue([for i, r in azurerm_role_assignment.operator : r.scope == var.target_scopes[i]])
     error_message = "One role assignment per target resource group, nothing wider."
   }
 
